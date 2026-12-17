@@ -360,7 +360,6 @@ function h0(
     j && g)
   ) {
     if (M.echo) drawEcho(I, z, i, M, j, g);
-    z.save(); z.clip(M.slot); paintPhoto(z, j, g); z.restore();
   } else if (S) {
     if (M.echo) {
       emptySample(z, M.echo, i.echo.cx, i.echo.cy, c, true);
@@ -371,6 +370,9 @@ function h0(
     }
   }
   z.drawImage(M.fg, 0, 0, i.w, i.h);
+  // Float the main photo above the template artwork. Editable text stays readable
+  // above it, and the canvas itself bounds what appears in preview and export.
+  if (j && g) paintPhoto(z, j, g);
   for (let L of i.fields) uj(z, L, N[L.id] ?? L.value);
 }
 var ej = r0(
