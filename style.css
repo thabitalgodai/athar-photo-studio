@@ -1370,3 +1370,35 @@ button:disabled {
   .editor-page:has(.fields :is(input,textarea):focus,.pose-grid input:focus){--athar-art-height:min(24svh,104px)}
   .editor-page:has(.fields :is(input,textarea):focus,.pose-grid input:focus) .editor-footer{position:static}
 }
+
+/* Dedicated source-image view: stay out of the poster's pinch/drag area. */
+.edge-open{margin:0 0 10px;width:100%;min-height:44px;font-weight:700;background:#f4f1fc;color:#3b3174;border:1px solid #ded8f0;border-radius:8px}
+.edge-open:disabled{opacity:.55}
+.edge-editor{max-width:min(710px,calc(100% - 16px));width:100%;max-height:calc(100dvh - 16px);padding:10px;border:1px solid #ded8ed;border-radius:14px;background:#fff;color:#262c43;overscroll-behavior:contain;overflow:auto}
+.edge-editor::backdrop{background:#131524aa}
+.edge-head,.edge-bottom,.edge-tools,.edge-sliders{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.edge-head h2{margin:0;font:700 19px/1.35 Arabic,sans-serif}.edge-editor p{margin:4px 0 8px;font-size:12px;line-height:1.5}
+.edge-editor button{min-height:44px;border:1px solid #ded8ed;border-radius:8px;color:#403575;background:#f6f3fc;font:700 13px/1.15 Arabic,sans-serif;padding:4px 9px}
+.edge-editor button[aria-pressed=true],.edge-editor .primary{background:#5145a5;border-color:#5145a5;color:#fff}.edge-editor button:disabled{opacity:.47}
+#edge-view{display:block;width:100%;height:clamp(134px,46dvh,480px);border-radius:8px;border:1px solid #aaa8bc;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#ddd 0% 25%,#f5f5f5 0% 50%) 50%/22px 22px}
+#edge-view.dark{background:repeating-conic-gradient(#151821 0% 25%,#282b34 0% 50%) 50%/22px 22px}
+#edge-view[data-mode=pan]{cursor:grab}#edge-view[data-mode=pan]:active{cursor:grabbing}
+.edge-tools,.edge-sliders,.edge-bottom{margin-top:6px}.edge-tools button,.edge-bottom button{flex:1;min-width:0}
+.edge-sliders label{min-width:0;flex:1;font-size:12px}.edge-sliders input{display:block;width:100%;margin:0;min-height:35px;direction:ltr;accent-color:#5145a5}
+#edge-msg:not(:empty){padding-top:6px;color:#982431;font-size:13px}
+@media(max-width:359px){.edge-editor button{font-size:12px;padding-inline:5px}}
+.export-feedback:not([data-state]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.export-feedback[data-state]{position:fixed;inset-inline-end:max(12px,env(safe-area-inset-right,0px));top:74px;z-index:8;max-width:min(400px,calc(100% - 24px));background:#fff;color:#302959;border:1px solid #d7d1ec;box-shadow:0 6px 22px #24234b38;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;font-weight:700}
+.export-feedback[data-state=error]{color:#952331;border-color:#ecd3d8}
+.export-feedback progress{display:block;width:100%;height:8px;accent-color:#5145a5}.export-feedback progress[hidden],.export-feedback a[hidden],.export-feedback button[hidden]{display:none}
+.export-feedback button,.export-feedback a{min-height:44px;display:inline-grid;place-items:center;color:inherit;padding:0 5px}.export-feedback button{background:#f2effa;border:1px solid #e7e0f2;border-radius:8px;min-width:44px}.export-feedback a{text-decoration:underline;font-weight:700}
+.download[aria-disabled=true]{opacity:.65;cursor:wait}
+@media(max-width:700px){.export-feedback[data-state]{top:auto;bottom:calc(67px + env(safe-area-inset-bottom,0px));inset-inline:9px;max-width:none}}
+.field-date input{unicode-bidi:isolate;text-align:left;font-variant-numeric:tabular-nums}
+.field-date small{display:block;color:#4c5270;margin-top:4px;font-size:11px}.field-date .date-check{color:#942435}.date-check:empty{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  .edge-editor[open]{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.05fr);column-gap:9px;align-items:start}
+  .edge-head,.edge-editor p,.edge-tools,.edge-sliders,.edge-bottom,#edge-msg{grid-column:1}
+  #edge-view{grid-column:2;grid-row:1/span 6;height:min(70dvh,350px);align-self:center}
+  .edge-editor p{font-size:11px}.edge-editor button{padding-inline:4px;font-size:12px}
+}

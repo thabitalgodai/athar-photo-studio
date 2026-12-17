@@ -119,6 +119,7 @@ export function refineCutout(photo, {values, width: mw, height: mh}) {
     matte.data[k + 3] = alpha < 0.012 ? 0 : Math.round(alpha * 255);
   }
   clearFlatBackdrop(matte.data, rgb, prob, width, height, searchScale);
+  clearShallowSpill(matte.data, rgb, prob, width, height, searchScale, fg);
   return applyMatte(photo, matte, width, height, rgb);
 }
 
@@ -172,6 +173,44 @@ function clearFlatBackdrop(out, rgb, prob, width, height, scale) {
       out[k + c] = 128 + clamp(old + (delta - old) * weight, -127, 127);
     }
   }
+}
+
+// Remove only shallow spill connected to the exterior. A pixel must match
+// two locally consistent background references and differ markedly from a
+// nearby solid interior sample. Similar tones and isolated holes stay intact.
+function clearShallowSpill(out, rgb, prob, w, h, scale, fg) {
+  const len = prob.length;
+  const seeds = new Uint8Array(len);
+  for (let j=0,k=0;j<len;j++,k+=4) seeds[j] = prob[j] < 42 && rgb[k+3] >= 250;
+  const reach = clamp(Math.round(scale*6),18,57);
+  const near = nearest(seeds,w,h,reach);
+  const marked = new Uint8Array(len);
+  const queue = new Int32Array(len);
+  let head=0, tail=0;
+  const r = Math.max(2, Math.round(reach/8));
+  const anchor = (x,y) => near[clamp(y,0,h-1)*w+clamp(x,0,w-1)];
+  const test = j => {
+    if (marked[j]) return;
+    marked[j]=1;
+    const k=j*4, b=near[j];
+    if (b<0 || fg[j]<0 || prob[j]>=224 || !out[k+3] || rgb[k+3]<250) return;
+    const f=fg[j]*4, bk=b*4, d=squaredColor(rgb,k,bk);
+    if (d>218 || squaredColor(rgb,f,bk)<8100) return;
+    const x=b%w, y=(b/w)|0;
+    const candidates=[anchor(x+r,y),anchor(x-r,y),anchor(x,y+r),anchor(x,y-r)];
+    if (!candidates.some(a=>a>=0 && a!==b && squaredColor(rgb,a*4,bk)<=144 && squaredColor(rgb,k,a*4)<=250)) return;
+    if (d<=100) { out[k+3]=0; queue[tail++]=j; }
+    else out[k+3]=Math.round(out[k+3]*(d-100)/118);
+  };
+  function visit(j) {
+    if (j%w) test(j-1);
+    if (j%w!==w-1) test(j+1);
+    if (j>=w) test(j-w);
+    if (j+w<len) test(j+w);
+  }
+  for (let j=0;j<len;j++) if (!out[j*4+3] && near[j]>=0 && seeds[j]) visit(j);
+  for (let j=0;j<len;j++) if (!out[j*4+3] && near[j]>=0 && !marked[j] && prob[j]<=99) visit(j);
+  while (head<tail) visit(queue[head++]);
 }
 
 const squaredColor = (rgb, a, b) => (rgb[a] - rgb[b]) ** 2 + (rgb[a + 1] - rgb[b + 1]) ** 2 + (rgb[a + 2] - rgb[b + 2]) ** 2;
