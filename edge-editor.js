@@ -1,3 +1,4 @@
+import {afterPaint, setProgress} from "./photo-runtime.js?v=20261218c";
 // Local, non-destructive brush. Points and widths are stored in source pixels.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const makeCanvas = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
@@ -140,9 +141,13 @@ export function openEdgeEditor({dialog, original, base, strokes, apply}) {
   on(redo,'click',()=>{ if (next.length) { prior.push(next.pop()); version++; } sync(); repaint(); });
   on(q('#edge-backdrop'),'click',()=>{ light=!light; view.classList.toggle('dark',!light); q('#edge-backdrop').setAttribute('aria-pressed',String(!light)); });
   on(q('#edge-cancel'),'click',()=>dialog.close());
-  on(q('#edge-done'),'click',()=>{
+  on(q('#edge-done'),'click',async()=>{
     keep();
+    const fields = q('.edge-content'), progress = q('#edge-progress');
+    fields.inert = true; setProgress(progress,'جارٍ تطبيق التنظيف…');
     try {
+      await afterPaint();
+      if (!dialog.open || ended || !dialog.isConnected) return;
       let result = base;
       if (prior.length) {
         result = makeCanvas(original.width,original.height);
@@ -151,7 +156,9 @@ export function openEdgeEditor({dialog, original, base, strokes, apply}) {
       }
       apply(result,prior); dialog.close();
     } catch { q('#edge-msg').textContent = 'تعذّر تطبيق التنظيف. جرّب صورة أصغر.'; }
+    finally { fields.inert = false; setProgress(progress,null); }
   });
+  on(dialog,'cancel',event=>{ if (q('.edge-content').inert) event.preventDefault(); });
   on(dialog,'close',()=>{ ended=true; bind.abort(); resize.disconnect(); cancelAnimationFrame(frame); mask.width=draft.width=stable.width=view.width=1; });
   zoom.value = 1; width.value = 12; view.dataset.mode = mode; view.classList.remove('dark');
   q('#edge-backdrop').setAttribute('aria-pressed','false'); q('#edge-msg').textContent='';

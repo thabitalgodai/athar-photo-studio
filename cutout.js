@@ -38,7 +38,7 @@ function nearest(seeds, width, height, reach) {
 }
 
 const canvas = (w, h) => {
-  const node = document.createElement('canvas');
+  const node = typeof document === 'undefined' ? new OffscreenCanvas(w, h) : document.createElement('canvas');
   node.width = w;
   node.height = h;
   return node;
