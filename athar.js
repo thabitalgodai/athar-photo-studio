@@ -430,44 +430,23 @@ async function U2(I) {
     }).catch((D) => {
       throw ((oM = null), D);
     }));
-  let N = await oM,
-    j = Y2(I, 704),
-    g;
-  if (
-    (N.segment(j, (D) => {
-      let T = D.confidenceMasks?.[1] ?? D.confidenceMasks?.[0];
-      if (!T) throw Error("No foreground confidence");
-      let y = T.getAsFloat32Array(),
-        z = T.width,
-        L = T.height,
-        e = new ImageData(z, L),
-        m = 0;
-      for (let U = 0; U < y.length; U++) {
-        let iI = Math.min(1, Math.max(0, (y[U] - 0.39) / 0.34));
-        (e.data[U * 4 + 3] = Math.round(iI * 255)), iI > 0.55 && m++;
-      }
-      if (m < y.length * 0.008 || m > y.length * 0.994)
-        throw Error("No clear foreground");
-      (g = document.createElement("canvas")),
-        (g.width = z),
-        (g.height = L),
-        g.getContext("2d").putImageData(e, 0, 0);
-    }),
-    !g)
-  )
-    throw Error("No foreground mask");
-  let S = document.createElement("canvas");
-  (S.width = I.width), (S.height = I.height);
-  let c = S.getContext("2d");
-  return (
-    (c.imageSmoothingQuality = "high"),
-    c.drawImage(I, 0, 0),
-    (c.globalCompositeOperation = "destination-in"),
-    c.drawImage(g, 0, 0, S.width, S.height),
-    (c.globalCompositeOperation = "source-over"),
-    S
-  );
+  const N = await oM, j = Y2(I, 704);
+  let mask;
+  N.segment(j, (result) => {
+    const confidence = result.confidenceMasks?.[1] ?? result.confidenceMasks?.[0];
+    if (!confidence) throw Error("No foreground confidence");
+    const values = new Float32Array(confidence.getAsFloat32Array());
+    let area = 0;
+    for (const value of values) if (value > 0.577) area++;
+    if (area < values.length * 0.008 || area > values.length * 0.994)
+      throw Error("No clear foreground");
+    mask = {values, width: confidence.width, height: confidence.height};
+  });
+  if (!mask) throw Error("No foreground mask");
+  const {refineCutout} = await import("./cutout.js?v=20261217c");
+  return refineCutout(I, mask);
 }
+
 var Li = document.querySelector("#app"),
   o0 = !1,
   Yc = {

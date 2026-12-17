@@ -1344,3 +1344,29 @@ button:disabled {
 .photo-quick[hidden]{display:none}
 .photo-quick button{display:grid;place-items:center;width:47px;min-height:44px;border:1px solid #ddd8ed;border-radius:8px;color:#3d3375;background:#fff}
 @media (max-width:700px){.canvas-inner canvas{max-height:min(49svh,430px)}.editor-page:has(.editor-footer) .editor-body{padding-bottom:12px}}
+
+/* Pin the live artwork above the scrolling tools, with gutters for page swipes. */
+@media (max-width:700px){
+  .editor-page{--athar-pin-top:env(safe-area-inset-top,0px);--athar-art-height:min(36svh,320px)}
+  .workbench .canvas{position:sticky;top:var(--athar-pin-top);z-index:3;align-self:start;display:grid;grid-template-columns:minmax(0,1fr) auto;background:#fff;box-shadow:0 4px 16px #25295720}
+  .canvas-head,.canvas-inner{grid-column:1/-1}
+  .canvas-head{height:31px}
+  .canvas-inner{padding:6px 24px}
+  .canvas-inner canvas{max-height:var(--athar-art-height);max-width:100%}
+  .canvas-foot{height:auto;min-height:46px;padding:2px 7px;grid-column:2;grid-row:3;background:#fff}
+  .canvas-foot>span{display:none}
+  .canvas-foot button{min-height:44px}
+  .photo-quick{grid-column:1;grid-row:3;justify-content:flex-start;gap:4px;padding:2px 7px;background:#fff}
+  .photo-quick button{width:44px}
+  .gesture-hint{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .toolbox :is(input,textarea,button,summary){scroll-margin-top:calc(var(--athar-art-height) + 108px + var(--athar-pin-top));scroll-margin-bottom:64px}
+  .editor-footer{z-index:4}
+}
+@media (max-width:700px) and (max-height:520px){
+  .editor-page{--athar-art-height:min(30svh,220px)}
+  .canvas-inner{padding-block:4px}
+}
+@media (max-width:700px) and (max-height:470px){
+  .editor-page:has(.fields :is(input,textarea):focus,.pose-grid input:focus){--athar-art-height:min(24svh,104px)}
+  .editor-page:has(.fields :is(input,textarea):focus,.pose-grid input:focus) .editor-footer{position:static}
+}
