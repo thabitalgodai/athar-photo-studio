@@ -93,3 +93,8 @@ body.studio-open{overflow:hidden}
 @media(max-height:430px){.date-wheel-dialog{--row:30px;padding:8px 12px}.date-wheel-dialog header{margin-bottom:7px}.date-wheel-dialog footer{margin-top:0}}
 
 @media(hover:hover){.poster-hit:hover{outline:1px dashed #fff8d9;box-shadow:inset 0 0 0 2px #3128538c}}
+
+/* Gallery credits are kept below every template, separate from the editor. */
+.site-footer{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 8px;padding:14px 17px;border:1px solid #e4dfef;border-radius:13px;background:#f6f4fb;color:#3d345b;font-size:13px;line-height:1.5}
+.footer-credit{display:flex;gap:10px;align-items:center}.footer-mark{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;background:#eae6f9;color:#5144a0;border-radius:10px}.footer-credit strong{color:#34276f;font-weight:700}.footer-rights{color:#5a5370;font-size:12px;white-space:nowrap}.gallery-foot+.site-footer{margin-top:4px}
+@media(max-width:700px){.site-footer{display:grid;justify-content:center;justify-items:center;gap:7px;padding:11px}.footer-credit{gap:7px;text-align:start}.footer-mark{width:32px;height:32px;flex-basis:32px}.footer-rights{padding:2px 0}}
